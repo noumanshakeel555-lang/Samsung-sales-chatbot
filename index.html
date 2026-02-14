@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cozy Chatbot</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #FFF8F0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .chat-container {
+    width: 100%;
+    max-width: 400px;
+    height: 80vb;
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+
+  .chat-header {
+    background-color: #F2C38F;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-header img {
+    height: 30px;
+    object-fit: contain;
+
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    background-color: #FFF8F0;
+  }
+
+  .message {
+    max-width: 75%;
+    padding: 10px 15px;
+    border-radius: 15px;
+    word-wrap: break-word;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .user {
+    background-color: #FFEDD5;
+    align-self: flex-end;
+  }
+
+  .bot {
+    background-color: #DDE6ED;
+    align-self: flex-start;
+  }
+
+  .chat-input {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    background-color: #FFF3E2;
+    gap: 10px;
+  }
+
+  .chat-input input {
+    flex: 1;
+    padding: 15px 20px;
+    font-size: 1rem;
+    border-radius: 30px;
+    border: 1px solid #F2C38F;
+    outline: none;
+    background-color: #fff8f0;
+    transition: all 0.2s ease;
+  }
+
+  .chat-input input:focus {
+    border-color: #e0b170;
+    box-shadow: 0 0 10px rgba(242, 195, 143, 0.4);
+  }
+
+  .chat-input button {
+    padding: 12px 25px;
+    background-color: #F2C38F;
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .chat-input button:hover {
+    background-color: #e0b170;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <img src="abc.jpg" alt="Samsung Logo" />
+      Cozy Chatbot
+    </div>
+    <div class="chat-messages" id="messages"></div>
+    <div class="chat-input">
+      <input type="text" id="input" placeholder="Type something warm..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+<script>
+  const messagesContainer = document.getElementById('messages');
+  const inputField = document.getElementById('input');
+
+  function appendMessage(text, type) {
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('message', type);
+    msgDiv.textContent = text;
+    messagesContainer.appendChild(msgDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const text = inputField.value.trim();
+    if (!text) return;
+
+    appendMessage(text, 'user');
+    inputField.value = '';
+
+    try {
+      const res = await fetch('http://127.0.0.1:8000/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: text })
+      });
+      const data = await res.json();
+      appendMessage(data.response || 'Oops! Something went wrong.', 'bot');
+    } catch (err) {
+      appendMessage('Error connecting to server.', 'bot');
+    }
+  }
+
+  inputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+</body>
+</html>
